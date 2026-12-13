@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session, sessionmaker
 import app.models  # noqa: F401
 from app.core.config import get_settings
 from app.core.database import Base, get_db
+from app.core.security import create_access_token, hash_password
 from app.main import create_app
+from app.models import User, UserRole
 
 settings = get_settings()
 test_engine = create_engine(settings.test_database_url, pool_pre_ping=True)
@@ -65,3 +67,44 @@ def client() -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def make_user(db_session: Session):
+    """Factory fixture to create persisted users with optional role."""
+
+    def _create_user(
+        *,
+        name: str = "Test User",
+        email: str = "user@example.com",
+        password: str = "Password123!",
+        role: UserRole = UserRole.USER,
+    ) -> User:
+        user = User(
+            name=name,
+            email=email.strip().lower(),
+            hashed_password=hash_password(password),
+            role=role,
+        )
+        db_session.add(user)
+        db_session.commit()
+        db_session.refresh(user)
+        return user
+
+    return _create_user
+
+
+@pytest.fixture()
+def user_headers(make_user) -> dict[str, str]:
+    """Authorization headers for a standard authenticated user."""
+    user = make_user(name="Regular User", email="regular@example.com", role=UserRole.USER)
+    token = create_access_token(subject=str(user.id), role=user.role.value)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture()
+def admin_headers(make_user) -> dict[str, str]:
+    """Authorization headers for an authenticated admin user."""
+    admin = make_user(name="Admin User", email="admin@example.com", role=UserRole.ADMIN)
+    token = create_access_token(subject=str(admin.id), role=admin.role.value)
+    return {"Authorization": f"Bearer {token}"}
