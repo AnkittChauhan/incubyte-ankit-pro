@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, Numeric
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
-class BookingStatus(str, Enum):
+class BookingStatus(StrEnum):
     """Lifecycle status of a ticket booking."""
 
     CONFIRMED = "confirmed"

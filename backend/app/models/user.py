@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, String
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from app.models.booking import Booking
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     """Supported user roles for authorization."""
 
     USER = "user"
@@ -29,7 +29,11 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[UserRole] = mapped_column(
-        SAEnum(UserRole, values_callable=lambda enum_cls: [e.value for e in enum_cls], name="user_role"),
+        SAEnum(
+            UserRole,
+            values_callable=lambda enum_cls: [e.value for e in enum_cls],
+            name="user_role",
+        ),
         default=UserRole.USER,
         nullable=False,
     )

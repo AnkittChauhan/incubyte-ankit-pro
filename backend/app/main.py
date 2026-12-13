@@ -1,12 +1,11 @@
-from typing import Annotated
-
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
-from sqlalchemy.orm import Session
 
+from app.api.deps import DbSession
+from app.api.routers.auth import router as auth_router
 from app.core.config import get_settings
-from app.core.database import get_db
+from app.core.exceptions import register_exception_handlers
 
 
 def create_app() -> FastAPI:
@@ -25,8 +24,11 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    register_exception_handlers(app)
+    app.include_router(auth_router)
+
     @app.get("/health", tags=["health"])
-    def health_check(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
+    def health_check(db: DbSession) -> dict[str, str]:
         db.execute(text("SELECT 1"))
         return {"status": "ok"}
 

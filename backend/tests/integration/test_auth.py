@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 from app.core.security import create_access_token, hash_password
-
 from app.models import User, UserRole
 
 
