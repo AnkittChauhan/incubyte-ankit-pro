@@ -86,40 +86,37 @@ export function EventsDashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Compact Hero Header */}
-      <section className="animate-fade-up relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-7 text-white shadow-md sm:px-8">
-        <div className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-indigo-500/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-violet-500/20 blur-3xl" />
-
-        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      {/* Compact Editorial Header */}
+      <section className="animate-fade-up rounded-3xl border border-slate-200/90 bg-white px-6 py-7 shadow-2xs sm:px-8">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-200">
-              <Sparkles className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <Sparkles className="h-3 w-3 text-indigo-600" />
               Live Box Office
             </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Upcoming Events
             </h1>
-            <p className="mt-1 max-w-xl text-sm text-slate-300">
+            <p className="mt-1 max-w-xl text-sm text-slate-600">
               Browse, filter, and reserve seats for upcoming concerts, conferences, sports, and
               theatre.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-2.5 backdrop-blur-xs">
-              <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-300">
-                <CalendarRange className="h-3.5 w-3.5 text-indigo-300" />
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-2.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <CalendarRange className="h-3.5 w-3.5 text-slate-400" />
                 Shows Listed
               </p>
-              <p className="mt-0.5 font-mono text-lg font-bold text-white">{events.length}</p>
+              <p className="mt-0.5 font-mono text-lg font-bold text-slate-900">{events.length}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-2.5 backdrop-blur-xs">
-              <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-slate-300">
-                <Ticket className="h-3.5 w-3.5 text-emerald-300" />
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-2.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <Ticket className="h-3.5 w-3.5 text-slate-400" />
                 Open Seats
               </p>
-              <p className="mt-0.5 font-mono text-lg font-bold text-white">{totalSeatsOpen}</p>
+              <p className="mt-0.5 font-mono text-lg font-bold text-slate-900">{totalSeatsOpen}</p>
             </div>
           </div>
         </div>

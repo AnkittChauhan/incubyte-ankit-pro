@@ -42,18 +42,18 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
       className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-xs"
     >
       <div className="animate-modal-in w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-100 bg-slate-950 px-6 py-4 text-white">
+        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
           <div>
-            <h2 id="add-seats-title" className="text-lg font-bold">
+            <h2 id="add-seats-title" className="text-lg font-bold text-slate-900">
               Add seats
             </h2>
-            <p className="mt-0.5 text-sm text-slate-300">{event.name}</p>
+            <p className="mt-0.5 text-sm text-slate-500">{event.name}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close add seats dialog"
-            className="rounded-xl bg-white/10 p-1.5 text-white transition hover:bg-white/20"
+            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
@@ -99,7 +99,7 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-60"
               >
                 {submitting ? "Adding..." : "Add seats"}
               </button>

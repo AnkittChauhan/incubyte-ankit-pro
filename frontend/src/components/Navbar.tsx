@@ -24,7 +24,7 @@ export function Navbar() {
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link to="/" className="group flex items-center gap-2.5 text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-2xs transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105">
             <Ticket className="h-4.5 w-4.5" />
           </span>
           <span className="text-base font-bold tracking-tight">TicketDesk</span>
@@ -92,7 +92,7 @@ export function Navbar() {
             </Link>
             <Link
               to="/register"
-              className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+              className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-600 active:scale-[0.98]"
             >
               Create account
             </Link>

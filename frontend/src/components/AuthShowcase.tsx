@@ -2,11 +2,7 @@ import { CalendarCheck2, Lock, Sparkles, Ticket } from "lucide-react";
 
 export function AuthShowcase() {
   return (
-    <div className="relative hidden overflow-hidden rounded-3xl bg-slate-950 p-8 text-white shadow-xl lg:flex lg:flex-col lg:justify-between">
-      {/* Ambient backdrop glows */}
-      <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-indigo-500/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl" />
-
+    <div className="relative hidden overflow-hidden rounded-3xl border border-slate-800 bg-slate-900 p-8 text-white shadow-lg lg:flex lg:flex-col lg:justify-between">
       <div className="relative space-y-6">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-indigo-200 backdrop-blur">
           <Sparkles className="h-3.5 w-3.5" />

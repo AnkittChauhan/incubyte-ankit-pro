@@ -1,4 +1,4 @@
-import { ArrowUpRight, Calendar, Flame, MapPin, Users } from "lucide-react";
+import { ArrowUpRight, Calendar, MapPin, Users } from "lucide-react";
 import type { EventItem } from "../types";
 import { getCategoryTheme } from "../utils/categories";
 import { formatEventDate, formatPrice, hasEventStarted } from "../utils/format";
@@ -9,6 +9,15 @@ interface EventCardProps {
   onBook: (event: EventItem) => void;
 }
 
+function getDateBadgeParts(isoString: string): { month: string; day: string } | null {
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return null;
+  return {
+    month: new Intl.DateTimeFormat("en-US", { month: "short" }).format(d).toUpperCase(),
+    day: String(d.getDate()),
+  };
+}
+
 export function EventCard({ event, index = 0, onBook }: EventCardProps) {
   const soldOut = event.seats_available <= 0;
   const started = hasEventStarted(event.event_datetime);
@@ -17,6 +26,7 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
 
   const theme = getCategoryTheme(event.category);
   const CategoryIcon = theme.Icon;
+  const dateParts = getDateBadgeParts(event.event_datetime);
 
   let buttonLabel = "Book";
   if (started) buttonLabel = "Started";
@@ -25,51 +35,64 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
   return (
     <article
       style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
-      className="animate-fade-up group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg"
+      className="animate-fade-up group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md"
     >
-      {/* Category gradient strip */}
-      <div className={`relative bg-gradient-to-r ${theme.gradient} px-5 py-3.5 text-white`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${theme.iconBg}`}>
-              <CategoryIcon className="h-4 w-4" />
-            </span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/95">
-              {theme.label}
-            </span>
-          </div>
+      {/* Subtle 3px architectural accent bar */}
+      <div className={`h-1 w-full ${theme.accentBar}`} />
 
-          <div className="flex items-center gap-1.5">
+      {/* Event body */}
+      <div className="flex-1 p-5 pb-4">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${theme.badge}`}
+          >
+            <CategoryIcon className="h-3 w-3" />
+            {theme.label}
+          </span>
+
+          <div className="flex items-center gap-2">
             {sellingFast && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-950">
-                <Flame className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                 Selling fast
               </span>
             )}
-            <span className="rounded-md bg-black/20 px-2 py-0.5 font-mono text-[11px] font-medium text-white/95 backdrop-blur-xs">
+            <span className="font-mono text-[11px] font-medium text-slate-400">
               {event.event_code}
             </span>
           </div>
         </div>
-      </div>
 
-      {/* Event body */}
-      <div className="flex-1 p-5 pb-4">
-        <h2 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-700">
-          {event.name}
-        </h2>
+        <div className="mt-4 flex items-start gap-3.5">
+          {dateParts && (
+            <div className="flex w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 py-1.5 text-center">
+              <span className="text-[10px] font-bold tracking-wider text-slate-500">
+                {dateParts.month}
+              </span>
+              <span className="font-mono text-base font-bold leading-tight text-slate-900">
+                {dateParts.day}
+              </span>
+            </div>
+          )}
 
-        <dl className="mt-3.5 space-y-2 text-sm text-slate-600">
-          <div className="flex items-center gap-2.5">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
-            <dd className="truncate">{event.venue}</dd>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-bold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-indigo-700">
+              {event.name}
+            </h2>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-slate-500">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <span className="truncate">{event.venue}</span>
+            </p>
           </div>
-          <div className="flex items-center gap-2.5">
-            <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
+        </div>
+
+        <dl className="mt-4 space-y-1.5 text-xs text-slate-600">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <dd>{formatEventDate(event.event_datetime)}</dd>
           </div>
-          <div className="flex items-center gap-2.5">
-            <Users className="h-4 w-4 shrink-0 text-slate-400" />
+          <div className="flex items-center gap-2">
+            <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <dd>
               {soldOut ? (
                 <span className="font-semibold text-rose-600">0 seats left</span>
@@ -85,9 +108,9 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
 
       {/* Ticket perforation divider */}
       <div className="relative flex items-center px-5">
-        <span className="-ml-8 h-5 w-5 rounded-full border border-slate-200/80 bg-slate-50" />
+        <span className="-ml-8 h-5 w-5 rounded-full border border-slate-200/90 bg-slate-50" />
         <div className="w-full border-t border-dashed border-slate-200" />
-        <span className="-mr-8 h-5 w-5 rounded-full border border-slate-200/80 bg-slate-50" />
+        <span className="-mr-8 h-5 w-5 rounded-full border border-slate-200/90 bg-slate-50" />
       </div>
 
       {/* Price & action footer */}
@@ -105,7 +128,7 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
           type="button"
           disabled={disabled}
           onClick={() => onBook(event)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:from-slate-200 disabled:to-slate-200 disabled:text-slate-500 disabled:shadow-none"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-2xs transition-all duration-200 hover:bg-indigo-600 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none"
         >
           {buttonLabel}
           {!disabled && <ArrowUpRight className="h-4 w-4" />}

@@ -75,15 +75,15 @@ export function EventFormModal({ initialEvent, onSave, onClose }: EventFormModal
       className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-xs"
     >
       <div className="animate-modal-in w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-950 px-6 py-4 text-white">
-          <h2 id="event-form-title" className="text-lg font-bold">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+          <h2 id="event-form-title" className="text-lg font-bold text-slate-900">
             {isEditing ? "Edit event" : "Create new event"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close event dialog"
-            className="rounded-xl bg-white/10 p-1.5 text-white transition hover:bg-white/20"
+            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
@@ -221,7 +221,7 @@ export function EventFormModal({ initialEvent, onSave, onClose }: EventFormModal
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-60"
               >
                 {submitting ? "Saving..." : isEditing ? "Save changes" : "Create event"}
               </button>
