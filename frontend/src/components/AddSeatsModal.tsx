@@ -39,30 +39,30 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-seats-title"
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-xs"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 backdrop-blur-xs"
     >
-      <div className="animate-modal-in w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+      <div className="animate-modal-in w-full max-w-sm overflow-hidden rounded-2xl border-2 border-orange-200 bg-white shadow-2xl">
+        <div className="flex items-start justify-between border-b border-orange-100 px-6 py-4">
           <div>
-            <h2 id="add-seats-title" className="text-lg font-bold text-slate-900">
+            <h2 id="add-seats-title" className="text-lg font-bold text-black">
               Add seats
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">{event.name}</p>
+            <p className="mt-0.5 text-sm text-black/60">{event.name}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close add seats dialog"
-            className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-md p-1.5 text-black/45 transition hover:bg-orange-50 hover:text-orange-600"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="p-6">
-          <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600">
+          <p className="rounded-lg border border-orange-200/80 bg-orange-50/40 px-3.5 py-2.5 text-sm text-black/70">
             Current seats available:{" "}
-            <span className="font-mono font-bold text-slate-900">{event.seats_available}</span>
+            <span className="font-mono font-bold text-black">{event.seats_available}</span>
           </p>
 
           {error && (
@@ -73,7 +73,7 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <div>
-              <label htmlFor="extra-seats" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="extra-seats" className="block text-sm font-semibold text-black/80">
                 Seats to add
               </label>
               <input
@@ -84,7 +84,7 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
                 required
                 value={seats}
                 onChange={(e) => setSeats(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-400/20"
               />
             </div>
 
@@ -92,14 +92,14 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="rounded-md border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-black/75 transition hover:border-orange-400 hover:text-orange-600"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-60"
+                className="rounded-md bg-orange-500 px-5 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-orange-600 active:scale-[0.98] disabled:opacity-60"
               >
                 {submitting ? "Adding..." : "Add seats"}
               </button>

@@ -1,4 +1,13 @@
-import { CalendarDays, CheckCircle2, Pencil, Plus, PlusCircle, Ticket, Trash2, Users } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  Pencil,
+  Plus,
+  PlusCircle,
+  Ticket,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApiError } from "../api/client";
 import {
@@ -10,6 +19,7 @@ import {
 } from "../api/events";
 import { AddSeatsModal } from "../components/AddSeatsModal";
 import { EventFormModal } from "../components/EventFormModal";
+import { PixelCard } from "../components/PixelCard";
 import { ToastBanner } from "../components/ToastBanner";
 import type { EventItem, EventPayload } from "../types";
 import { getCategoryTheme } from "../utils/categories";
@@ -88,52 +98,57 @@ export function AdminEventsPage() {
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <div className="animate-fade-up flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Manage Events</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Create events, update event details, top up seat capacity, or remove unused events.
+          <p className="text-xs font-bold uppercase tracking-wider text-orange-500">
+            Admin Console
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-black sm:text-3xl">
+            Manage Events
+          </h1>
+          <p className="mt-1 text-sm font-medium text-black/60">
+            Create events, update details, top up seat capacity, or remove unused events.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-1.5 self-start rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-600 active:scale-[0.98] sm:self-auto"
+          className="inline-flex items-center gap-1.5 self-start rounded-md bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-orange-600 active:scale-[0.98] sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           New Event
         </button>
       </div>
 
-      {/* Admin KPI summary */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <CalendarDays className="h-3.5 w-3.5 text-indigo-500" />
+      {/* High-contrast PixelCard KPI summary */}
+      <section className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <PixelCard className="animate-fade-up p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-orange-400">
+            <CalendarDays className="h-3.5 w-3.5" />
             Total Events
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{events.length}</p>
-        </div>
-        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+          <p className="mt-1 font-mono text-2xl font-bold text-white">{events.length}</p>
+        </PixelCard>
+        <PixelCard className="animate-fade-up p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-orange-400">
+            <CheckCircle2 className="h-3.5 w-3.5" />
             Upcoming
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{upcomingCount}</p>
-        </div>
-        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <Users className="h-3.5 w-3.5 text-sky-500" />
+          <p className="mt-1 font-mono text-2xl font-bold text-white">{upcomingCount}</p>
+        </PixelCard>
+        <PixelCard className="animate-fade-up p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-orange-400">
+            <Users className="h-3.5 w-3.5" />
             Open Seats
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{totalSeats}</p>
-        </div>
-        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <Ticket className="h-3.5 w-3.5 text-rose-500" />
+          <p className="mt-1 font-mono text-2xl font-bold text-white">{totalSeats}</p>
+        </PixelCard>
+        <PixelCard className="animate-fade-up p-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-orange-400">
+            <Ticket className="h-3.5 w-3.5" />
             Sold Out
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{soldOutCount}</p>
-        </div>
+          <p className="mt-1 font-mono text-2xl font-bold text-white">{soldOutCount}</p>
+        </PixelCard>
       </section>
 
       {notice && (
@@ -143,15 +158,15 @@ export function AdminEventsPage() {
       {error && <ToastBanner variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {loading ? (
-        <div className="skeleton-shimmer h-48 rounded-2xl border border-slate-200/80" />
+        <div className="skeleton-shimmer h-48 rounded-2xl border-2 border-orange-100" />
       ) : events.length === 0 ? (
-        <div className="animate-fade-up rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="text-sm font-medium text-slate-700">No events created yet.</p>
+        <div className="animate-fade-up rounded-2xl border-2 border-dashed border-orange-200 bg-white/90 p-10 text-center">
+          <p className="text-sm font-semibold text-black/75">No events created yet.</p>
         </div>
       ) : (
-        <div className="animate-fade-up overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="animate-fade-up overflow-x-auto rounded-2xl border-2 border-orange-200/80 bg-white/95 shadow-lg">
+          <table className="min-w-full divide-y divide-orange-100 text-left text-sm">
+            <thead className="bg-orange-50/50 text-xs font-bold uppercase tracking-wider text-black/55">
               <tr>
                 <th className="px-4 py-3.5">Code</th>
                 <th className="px-4 py-3.5">Event</th>
@@ -161,32 +176,32 @@ export function AdminEventsPage() {
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-orange-100/70">
               {events.map((event) => {
                 const theme = getCategoryTheme(event.category);
                 const confirming = confirmDeleteId === event.id;
 
                 return (
-                  <tr key={event.id} className="transition hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-600">
+                  <tr key={event.id} className="transition hover:bg-orange-50/35">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-black/60">
                       {event.event_code}
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-semibold text-slate-900">{event.name}</p>
-                      <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+                      <p className="font-bold text-black">{event.name}</p>
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-black/55">
                         <span>{event.venue}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${theme.badge}`}>
+                        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-600">
                           {theme.label}
                         </span>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-black/70">
                       {formatEventDate(event.event_datetime)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono font-semibold text-slate-900">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono font-bold text-black">
                       {formatPrice(event.ticket_price)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-slate-700">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono font-semibold text-black/80">
                       {event.seats_available}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-right">
@@ -194,7 +209,7 @@ export function AdminEventsPage() {
                         <button
                           type="button"
                           onClick={() => setSeatsTarget(event)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 active:scale-[0.97]"
+                          className="inline-flex items-center gap-1 rounded-md border border-black/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-black/75 transition hover:border-orange-400 hover:text-orange-600 active:scale-[0.97]"
                         >
                           <PlusCircle className="h-3.5 w-3.5" />
                           Add seats
@@ -202,7 +217,7 @@ export function AdminEventsPage() {
                         <button
                           type="button"
                           onClick={() => setEditingEvent(event)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 active:scale-[0.97]"
+                          className="inline-flex items-center gap-1 rounded-md border border-black/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-black/75 transition hover:border-orange-400 hover:text-orange-600 active:scale-[0.97]"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -212,14 +227,14 @@ export function AdminEventsPage() {
                             <button
                               type="button"
                               onClick={() => handleDelete(event)}
-                              className="rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700"
+                              className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700"
                             >
                               Confirm delete
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                              className="rounded-md border border-black/15 px-2 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5"
                             >
                               Keep
                             </button>
@@ -228,7 +243,7 @@ export function AdminEventsPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(event.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50 active:scale-[0.97]"
+                            className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 active:scale-[0.97]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Delete
