@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../api/client";
 import type { EventItem } from "../types";
+import { ToastBanner } from "./ToastBanner";
 
 interface AddSeatsModalProps {
   event: EventItem;
@@ -38,74 +39,73 @@ export function AddSeatsModal({ event, onAddSeats, onClose }: AddSeatsModalProps
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-seats-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-start justify-between">
+      <div className="animate-modal-in w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div className="flex items-start justify-between border-b border-slate-100 bg-slate-950 px-6 py-4 text-white">
           <div>
-            <h2 id="add-seats-title" className="text-lg font-semibold text-slate-900">
+            <h2 id="add-seats-title" className="text-lg font-bold">
               Add seats
             </h2>
-            <p className="mt-0.5 text-sm text-slate-600">{event.name}</p>
+            <p className="mt-0.5 text-sm text-slate-300">{event.name}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close add seats dialog"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-xl bg-white/10 p-1.5 text-white transition hover:bg-white/20"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-3 text-sm text-slate-600">
-          Current seats available:{" "}
-          <span className="font-semibold text-slate-900">{event.seats_available}</span>
-        </p>
+        <div className="p-6">
+          <p className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600">
+            Current seats available:{" "}
+            <span className="font-mono font-bold text-slate-900">{event.seats_available}</span>
+          </p>
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-          >
-            {error}
-          </div>
-        )}
+          {error && (
+            <div className="mt-3">
+              <ToastBanner variant="error" message={error} />
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div>
-            <label htmlFor="extra-seats" className="block text-sm font-medium text-slate-700">
-              Seats to add
-            </label>
-            <input
-              id="extra-seats"
-              type="number"
-              min={1}
-              step={1}
-              required
-              value={seats}
-              onChange={(e) => setSeats(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="extra-seats" className="block text-sm font-medium text-slate-700">
+                Seats to add
+              </label>
+              <input
+                id="extra-seats"
+                type="number"
+                min={1}
+                step={1}
+                required
+                value={seats}
+                onChange={(e) => setSeats(Number(e.target.value))}
+                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+              />
+            </div>
 
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {submitting ? "Adding..." : "Add seats"}
-            </button>
-          </div>
-        </form>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+              >
+                {submitting ? "Adding..." : "Add seats"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

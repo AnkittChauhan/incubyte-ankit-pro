@@ -1,7 +1,10 @@
+import { Calendar, MapPin, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cancelBooking, fetchMyBookings } from "../api/bookings";
 import { ApiError } from "../api/client";
+import { ToastBanner } from "../components/ToastBanner";
 import type { BookingItem } from "../types";
+import { getCategoryTheme } from "../utils/categories";
 import { formatEventDate, formatPrice, hasEventStarted } from "../utils/format";
 
 export function MyBookingsPage() {
@@ -47,68 +50,75 @@ export function MyBookingsPage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">My Bookings</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Review your reservations and cancel upcoming tickets before the event starts.
-        </p>
+      <div className="animate-fade-up flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Bookings</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Review your digital passes and cancel upcoming tickets before the event starts.
+          </p>
+        </div>
+        {!loading && bookings.length > 0 && (
+          <p className="font-mono text-xs text-slate-500">
+            {bookings.filter((b) => b.status === "confirmed").length} active pass
+            {bookings.filter((b) => b.status === "confirmed").length === 1 ? "" : "es"}
+          </p>
+        )}
       </div>
 
       {notice && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          {notice}
-        </div>
+        <ToastBanner variant="success" message={notice} onDismiss={() => setNotice(null)} />
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <ToastBanner variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {[1, 2].map((n) => (
-            <div
-              key={n}
-              className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white"
-            />
+            <div key={n} className="skeleton-shimmer h-32 rounded-2xl border border-slate-200/80" />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="text-sm font-medium text-slate-700">You have no bookings yet.</p>
+        <div className="animate-fade-up rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <Ticket className="mx-auto h-8 w-8 text-slate-300" />
+          <p className="mt-3 text-sm font-semibold text-slate-700">You have no bookings yet.</p>
           <p className="mt-1 text-xs text-slate-500">
-            Explore upcoming events to book your first tickets.
+            Explore upcoming events to reserve your first tickets.
           </p>
         </div>
       ) : (
         <div className="space-y-4">
-          {bookings.map((booking) => {
+          {bookings.map((booking, index) => {
             const canCancel =
-              booking.status === "confirmed" &&
-              !hasEventStarted(booking.event.event_datetime);
+              booking.status === "confirmed" && !hasEventStarted(booking.event.event_datetime);
+            const isConfirmed = booking.status === "confirmed";
+            const theme = getCategoryTheme(booking.event.category);
 
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+                className="animate-fade-up relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:border-slate-300 hover:shadow-md sm:flex-row"
               >
-                <div className="space-y-1">
+                {/* Left status rail */}
+                <div
+                  className={`h-1.5 w-full sm:h-auto sm:w-2 ${
+                    isConfirmed ? "bg-emerald-500" : "bg-slate-300"
+                  }`}
+                />
+
+                {/* Main pass info */}
+                <div className="flex-1 p-5">
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${theme.badge}`}>
+                      {theme.label}
+                    </span>
                     <span className="font-mono text-xs text-slate-500">
                       {booking.event.event_code}
                     </span>
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                        booking.status === "confirmed"
-                          ? "bg-emerald-50 text-emerald-700"
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                        isConfirmed
+                          ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80"
                           : "bg-slate-100 text-slate-600"
                       }`}
                     >
@@ -116,29 +126,49 @@ export function MyBookingsPage() {
                     </span>
                   </div>
 
-                  <h2 className="text-lg font-semibold text-slate-900">{booking.event.name}</h2>
-                  <p className="text-sm text-slate-600">
-                    {booking.event.venue} · {formatEventDate(booking.event.event_datetime)}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Booked on {formatEventDate(booking.booked_at)} · {booking.tickets} ticket
-                    {booking.tickets > 1 ? "s" : ""} · Total{" "}
-                    <span className="font-semibold text-slate-800">
-                      {formatPrice(booking.total_price)}
+                  <h2 className="mt-2.5 text-lg font-bold text-slate-900">{booking.event.name}</h2>
+
+                  <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 text-slate-400" />
+                      {booking.event.venue}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="h-4 w-4 text-slate-400" />
+                      {formatEventDate(booking.event.event_datetime)}
+                    </span>
+                  </div>
+
+                  <p className="mt-2.5 text-xs text-slate-500">
+                    Booked on {formatEventDate(booking.booked_at)} · Ref{" "}
+                    <span className="font-mono text-slate-700">
+                      #TD-{String(booking.id).padStart(4, "0")}
                     </span>
                   </p>
                 </div>
 
-                {canCancel && (
-                  <button
-                    type="button"
-                    disabled={cancellingId === booking.id}
-                    onClick={() => handleCancel(booking.id)}
-                    className="self-start rounded-lg border border-rose-300 px-4 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 sm:self-center"
-                  >
-                    {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
-                  </button>
-                )}
+                {/* Perforated stub section */}
+                <div className="flex items-center justify-between gap-4 border-t border-dashed border-slate-200 bg-slate-50/70 p-5 sm:w-56 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:border-l">
+                  <div className="sm:text-right">
+                    <p className="text-xs font-medium text-slate-500">
+                      {booking.tickets} ticket{booking.tickets > 1 ? "s" : ""}
+                    </p>
+                    <p className="font-mono text-xl font-bold text-slate-900">
+                      {formatPrice(booking.total_price)}
+                    </p>
+                  </div>
+
+                  {canCancel && (
+                    <button
+                      type="button"
+                      disabled={cancellingId === booking.id}
+                      onClick={() => handleCancel(booking.id)}
+                      className="rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 shadow-2xs transition hover:bg-rose-50 active:scale-[0.98] disabled:opacity-60"
+                    >
+                      {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
+                    </button>
+                  )}
+                </div>
               </article>
             );
           })}

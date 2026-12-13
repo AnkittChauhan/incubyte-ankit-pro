@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { ApiError } from "../api/client";
 import type { EventItem, EventPayload } from "../types";
 import { toDatetimeLocalValue } from "../utils/format";
+import { ToastBanner } from "./ToastBanner";
 
 interface EventFormModalProps {
   initialEvent?: EventItem | null;
@@ -71,163 +72,162 @@ export function EventFormModal({ initialEvent, onSave, onClose }: EventFormModal
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-form-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
-          <h2 id="event-form-title" className="text-lg font-semibold text-slate-900">
+      <div className="animate-modal-in w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-950 px-6 py-4 text-white">
+          <h2 id="event-form-title" className="text-lg font-bold">
             {isEditing ? "Edit event" : "Create new event"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close event dialog"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-xl bg-white/10 p-1.5 text-white transition hover:bg-white/20"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
-          >
-            {error}
-          </div>
-        )}
+        <div className="p-6">
+          {error && (
+            <div className="mb-4">
+              <ToastBanner variant="error" message={error} />
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="evt-code" className="block text-xs font-medium text-slate-700">
+                  Event code
+                </label>
+                <input
+                  id="evt-code"
+                  type="text"
+                  required
+                  value={eventCode}
+                  onChange={(e) => setEventCode(e.target.value)}
+                  placeholder="EVT-2026"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="evt-category" className="block text-xs font-medium text-slate-700">
+                  Category
+                </label>
+                <select
+                  id="evt-category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat.charAt(0).toUpperCase() + cat.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label htmlFor="evt-code" className="block text-xs font-medium text-slate-700">
-                Event code
+              <label htmlFor="evt-name" className="block text-xs font-medium text-slate-700">
+                Event name
               </label>
               <input
-                id="evt-code"
+                id="evt-name"
                 type="text"
                 required
-                value={eventCode}
-                onChange={(e) => setEventCode(e.target.value)}
-                placeholder="EVT-2026"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Annual Tech Conference"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
               />
             </div>
 
             <div>
-              <label htmlFor="evt-category" className="block text-xs font-medium text-slate-700">
-                Category
+              <label htmlFor="evt-venue" className="block text-xs font-medium text-slate-700">
+                Venue
               </label>
-              <select
-                id="evt-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              <input
+                id="evt-venue"
+                type="text"
+                required
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
+                placeholder="City Convention Center"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="evt-datetime" className="block text-xs font-medium text-slate-700">
+                  Date &amp; time
+                </label>
+                <input
+                  id="evt-datetime"
+                  type="datetime-local"
+                  required
+                  value={eventDatetime}
+                  onChange={(e) => setEventDatetime(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-2.5 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="evt-price" className="block text-xs font-medium text-slate-700">
+                  Ticket price
+                </label>
+                <input
+                  id="evt-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                  value={ticketPrice}
+                  onChange={(e) => setTicketPrice(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="evt-seats" className="block text-xs font-medium text-slate-700">
+                  Seats available
+                </label>
+                <input
+                  id="evt-seats"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={seatsAvailable}
+                  onChange={(e) => setSeatsAvailable(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
               >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </option>
-                ))}
-              </select>
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+              >
+                {submitting ? "Saving..." : isEditing ? "Save changes" : "Create event"}
+              </button>
             </div>
-          </div>
-
-          <div>
-            <label htmlFor="evt-name" className="block text-xs font-medium text-slate-700">
-              Event name
-            </label>
-            <input
-              id="evt-name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Annual Tech Conference"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="evt-venue" className="block text-xs font-medium text-slate-700">
-              Venue
-            </label>
-            <input
-              id="evt-venue"
-              type="text"
-              required
-              value={venue}
-              onChange={(e) => setVenue(e.target.value)}
-              placeholder="City Convention Center"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-1">
-              <label htmlFor="evt-datetime" className="block text-xs font-medium text-slate-700">
-                Date &amp; time
-              </label>
-              <input
-                id="evt-datetime"
-                type="datetime-local"
-                required
-                value={eventDatetime}
-                onChange={(e) => setEventDatetime(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="evt-price" className="block text-xs font-medium text-slate-700">
-                Ticket price
-              </label>
-              <input
-                id="evt-price"
-                type="number"
-                min="0"
-                step="0.01"
-                required
-                value={ticketPrice}
-                onChange={(e) => setTicketPrice(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="evt-seats" className="block text-xs font-medium text-slate-700">
-                Seats available
-              </label>
-              <input
-                id="evt-seats"
-                type="number"
-                min="0"
-                step="1"
-                required
-                value={seatsAvailable}
-                onChange={(e) => setSeatsAvailable(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {submitting ? "Saving..." : isEditing ? "Save changes" : "Create event"}
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

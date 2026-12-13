@@ -1,8 +1,10 @@
-import { X } from "lucide-react";
+import { Calendar, MapPin, Minus, Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../api/client";
 import type { EventItem } from "../types";
+import { getCategoryTheme } from "../utils/categories";
 import { formatEventDate, formatPrice } from "../utils/format";
+import { ToastBanner } from "./ToastBanner";
 
 interface BookingModalProps {
   event: EventItem;
@@ -15,8 +17,17 @@ export function BookingModal({ event, onConfirm, onClose }: BookingModalProps) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const theme = getCategoryTheme(event.category);
   const unitPrice = Number(event.ticket_price);
   const estimatedTotal = Number.isFinite(unitPrice) ? unitPrice * tickets : 0;
+
+  function adjustTickets(delta: number) {
+    setError(null);
+    setTickets((prev) => {
+      const next = (Number.isInteger(prev) ? prev : 1) + delta;
+      return Math.min(event.seats_available, Math.max(1, next));
+    });
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -46,85 +57,116 @@ export function BookingModal({ event, onConfirm, onClose }: BookingModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 id="booking-modal-title" className="text-lg font-semibold text-slate-900">
-              Book tickets
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-600">{event.name}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close booking dialog"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="mt-4 rounded-xl bg-slate-50 p-3.5 text-sm text-slate-600">
-          <p>{event.venue}</p>
-          <p className="mt-0.5">{formatEventDate(event.event_datetime)}</p>
-          <p className="mt-1 font-medium text-slate-800">
-            {event.seats_available} seats left · {formatPrice(event.ticket_price)} each
-          </p>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div>
-            <label htmlFor="ticket-count" className="block text-sm font-medium text-slate-700">
-              Number of tickets
-            </label>
-            <input
-              id="ticket-count"
-              type="number"
-              min={1}
-              max={event.seats_available}
-              step={1}
-              required
-              value={tickets}
-              onChange={(e) => setTickets(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-            <span className="text-sm text-slate-600">Total price</span>
-            <span className="text-lg font-semibold text-slate-900">
-              {formatPrice(estimatedTotal)}
-            </span>
-          </div>
-
-          <div className="flex justify-end gap-2">
+      <div className="animate-modal-in w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+        {/* Colored modal header */}
+        <div className={`bg-gradient-to-r ${theme.gradient} px-6 py-4 text-white`}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+                {theme.label} · {event.event_code}
+              </p>
+              <h2 id="booking-modal-title" className="mt-0.5 text-lg font-bold">
+                Book tickets
+              </h2>
+              <p className="text-sm text-white/90">{event.name}</p>
+            </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              aria-label="Close booking dialog"
+              className="rounded-xl bg-white/15 p-1.5 text-white transition hover:bg-white/25"
             >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {submitting ? "Booking..." : "Confirm booking"}
+              <X className="h-4 w-4" />
             </button>
           </div>
-        </form>
+        </div>
+
+        <div className="p-6">
+          <div className="space-y-1.5 rounded-2xl border border-slate-100 bg-slate-50 p-3.5 text-sm text-slate-600">
+            <p className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-slate-400" />
+              {event.venue}
+            </p>
+            <p className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-slate-400" />
+              {formatEventDate(event.event_datetime)}
+            </p>
+            <p className="pt-1 text-xs font-semibold text-slate-700">
+              {event.seats_available} seats left · {formatPrice(event.ticket_price)} each
+            </p>
+          </div>
+
+          {error && (
+            <div className="mt-4">
+              <ToastBanner variant="error" message={error} />
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+            <div>
+              <label htmlFor="ticket-count" className="block text-sm font-medium text-slate-700">
+                Number of tickets
+              </label>
+              <div className="mt-1.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Decrease tickets"
+                  disabled={tickets <= 1}
+                  onClick={() => adjustTickets(-1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50 active:scale-95 disabled:opacity-40"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <input
+                  id="ticket-count"
+                  type="number"
+                  min={1}
+                  max={event.seats_available}
+                  step={1}
+                  required
+                  value={tickets}
+                  onChange={(e) => setTickets(Number(e.target.value))}
+                  className="h-10 flex-1 rounded-xl border border-slate-300 bg-slate-50/50 px-3 text-center font-mono text-sm font-semibold text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                />
+                <button
+                  type="button"
+                  aria-label="Increase tickets"
+                  disabled={tickets >= event.seats_available}
+                  onClick={() => adjustTickets(1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50 active:scale-95 disabled:opacity-40"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3">
+              <span className="text-sm font-medium text-slate-600">Total price</span>
+              <span className="font-mono text-xl font-bold text-slate-900">
+                {formatPrice(estimatedTotal)}
+              </span>
+            </div>
+
+            <div className="flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+              >
+                {submitting ? "Booking..." : "Confirm booking"}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

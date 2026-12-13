@@ -137,7 +137,8 @@ describe("Events dashboard and booking flow", () => {
     await user.click(screen.getByRole("button", { name: /^book$/i }));
     const ticketInput = screen.getByLabelText(/number of tickets/i);
     await user.clear(ticketInput);
-    await user.type(ticketInput, "2");
+    await user.type(ticketInput, "1");
+    await user.click(screen.getByRole("button", { name: /increase tickets/i }));
     expect(screen.getByText("$80.00")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));

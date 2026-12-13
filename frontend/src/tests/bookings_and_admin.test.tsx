@@ -169,7 +169,7 @@ describe("My Bookings and Admin Management UI", () => {
     await waitFor(() => {
       expect(eventsApi.addEventSeats).toHaveBeenCalledWith(5, 25);
     });
-    expect(screen.getByText("65")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("65")).toBeInTheDocument();
 
     // Edit event
     await user.click(screen.getByRole("button", { name: /^edit$/i }));
@@ -197,9 +197,10 @@ describe("My Bookings and Admin Management UI", () => {
     });
     expect(screen.getByText("Winter Expo")).toBeInTheDocument();
 
-    // Delete event
-    const deleteBtns = screen.getAllByRole("button", { name: /delete/i });
+    // Delete event (two-step inline confirmation)
+    const deleteBtns = screen.getAllByRole("button", { name: /^delete$/i });
     await user.click(deleteBtns[0]);
+    await user.click(screen.getByRole("button", { name: /confirm delete/i }));
     await waitFor(() => {
       expect(eventsApi.deleteEvent).toHaveBeenCalledWith(5);
     });

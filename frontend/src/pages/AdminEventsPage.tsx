@@ -1,4 +1,4 @@
-import { Pencil, Plus, PlusCircle, Trash2 } from "lucide-react";
+import { CalendarDays, CheckCircle2, Pencil, Plus, PlusCircle, Ticket, Trash2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApiError } from "../api/client";
 import {
@@ -10,8 +10,10 @@ import {
 } from "../api/events";
 import { AddSeatsModal } from "../components/AddSeatsModal";
 import { EventFormModal } from "../components/EventFormModal";
+import { ToastBanner } from "../components/ToastBanner";
 import type { EventItem, EventPayload } from "../types";
-import { formatEventDate, formatPrice } from "../utils/format";
+import { getCategoryTheme } from "../utils/categories";
+import { formatEventDate, formatPrice, hasEventStarted } from "../utils/format";
 
 export function AdminEventsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -21,6 +23,7 @@ export function AdminEventsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [seatsTarget, setSeatsTarget] = useState<EventItem | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,17 +72,23 @@ export function AdminEventsPage() {
     try {
       await deleteEvent(event.id);
       setEvents((prev) => prev.filter((ev) => ev.id !== event.id));
+      setConfirmDeleteId(null);
       setNotice(`Deleted "${event.name}".`);
     } catch (err) {
+      setConfirmDeleteId(null);
       setError(err instanceof ApiError ? err.message : "Could not delete event.");
     }
   }
 
+  const upcomingCount = events.filter((ev) => !hasEventStarted(ev.event_datetime)).length;
+  const totalSeats = events.reduce((sum, ev) => sum + Math.max(0, ev.seats_available), 0);
+  const soldOutCount = events.filter((ev) => ev.seats_available === 0).length;
+
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="animate-fade-up flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Manage Events</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Manage Events</h1>
           <p className="mt-1 text-sm text-slate-600">
             Create events, update event details, top up seat capacity, or remove unused events.
           </p>
@@ -88,111 +97,155 @@ export function AdminEventsPage() {
         <button
           type="button"
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 sm:self-auto"
+          className="inline-flex items-center gap-1.5 self-start rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98] sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           New Event
         </button>
       </div>
 
-      {notice && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          {notice}
+      {/* Admin KPI summary */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <CalendarDays className="h-3.5 w-3.5 text-indigo-500" />
+            Total Events
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{events.length}</p>
         </div>
+        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+            Upcoming
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{upcomingCount}</p>
+        </div>
+        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <Users className="h-3.5 w-3.5 text-sky-500" />
+            Open Seats
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{totalSeats}</p>
+        </div>
+        <div className="animate-fade-up rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <Ticket className="h-3.5 w-3.5 text-rose-500" />
+            Sold Out
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold text-slate-900">{soldOutCount}</p>
+        </div>
+      </section>
+
+      {notice && (
+        <ToastBanner variant="success" message={notice} onDismiss={() => setNotice(null)} />
       )}
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
-        </div>
-      )}
+      {error && <ToastBanner variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="skeleton-shimmer h-48 rounded-2xl border border-slate-200/80" />
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <div className="animate-fade-up rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
           <p className="text-sm font-medium text-slate-700">No events created yet.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="animate-fade-up overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wider text-slate-500">
+            <thead className="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-4 py-3">Code</th>
-                <th className="px-4 py-3">Event</th>
-                <th className="px-4 py-3">Date &amp; Time</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Seats</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3.5">Code</th>
+                <th className="px-4 py-3.5">Event</th>
+                <th className="px-4 py-3.5">Date &amp; Time</th>
+                <th className="px-4 py-3.5">Price</th>
+                <th className="px-4 py-3.5">Seats</th>
+                <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {events.map((event) => (
-                <tr key={event.id} className="hover:bg-slate-50/60">
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">
-                    {event.event_code}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{event.name}</p>
-                    <p className="text-xs text-slate-500">
-                      {event.venue} · <span className="capitalize">{event.category}</span>
-                    </p>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                    {formatEventDate(event.event_datetime)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
-                    {formatPrice(event.ticket_price)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
-                    {event.seats_available}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setSeatsTarget(event)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                      >
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        Add seats
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditingEvent(event)}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(event)}
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {events.map((event) => {
+                const theme = getCategoryTheme(event.category);
+                const confirming = confirmDeleteId === event.id;
+
+                return (
+                  <tr key={event.id} className="transition hover:bg-slate-50/70">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-600">
+                      {event.event_code}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <p className="font-semibold text-slate-900">{event.name}</p>
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+                        <span>{event.venue}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${theme.badge}`}>
+                          {theme.label}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
+                      {formatEventDate(event.event_datetime)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono font-semibold text-slate-900">
+                      {formatPrice(event.ticket_price)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-slate-700">
+                      {event.seats_available}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSeatsTarget(event)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 active:scale-[0.97]"
+                        >
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          Add seats
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingEvent(event)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 active:scale-[0.97]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        {confirming ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(event)}
+                              className="rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-700"
+                            >
+                              Confirm delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                            >
+                              Keep
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(event.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50 active:scale-[0.97]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
 
       {showCreateModal && (
-        <EventFormModal
-          onSave={handleSaveEvent}
-          onClose={() => setShowCreateModal(false)}
-        />
+        <EventFormModal onSave={handleSaveEvent} onClose={() => setShowCreateModal(false)} />
       )}
 
       {editingEvent && (
