@@ -3,12 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
 
-
-def _strip_required(value: str, field_label: str) -> str:
-    cleaned = value.strip()
-    if not cleaned:
-        raise ValueError(f"{field_label} must not be blank.")
-    return cleaned
+from app.schemas.common import strip_required
 
 
 def _resolve_date_bound(value: datetime | date | None, default_time: time) -> datetime | None:
@@ -31,7 +26,7 @@ class EventBase(BaseModel):
     @field_validator("event_code", "name", "venue", "category")
     @classmethod
     def validate_non_blank(cls, value: str, info) -> str:
-        return _strip_required(value, info.field_name)
+        return strip_required(value, info.field_name)
 
     @field_validator("event_datetime")
     @classmethod

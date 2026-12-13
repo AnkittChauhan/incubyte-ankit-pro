@@ -135,3 +135,9 @@ def test_auth_me_requires_valid_bearer_token(client, db_session) -> None:
     assert ok_res.status_code == 200
     assert ok_res.json()["email"] == "eve@example.com"
     assert ok_res.json()["role"] == "admin"
+
+    missing_user_token = create_access_token(subject="99999", role="user")
+    missing_res = client.get(
+        "/api/auth/me", headers={"Authorization": f"Bearer {missing_user_token}"}
+    )
+    assert missing_res.status_code == 401

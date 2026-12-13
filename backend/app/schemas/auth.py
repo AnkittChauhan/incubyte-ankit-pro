@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models.user import UserRole
+from app.schemas.common import strip_required
 
 
 class RegisterRequest(BaseModel):
@@ -15,10 +16,7 @@ class RegisterRequest(BaseModel):
     @field_validator("name")
     @classmethod
     def validate_non_blank_name(cls, value: str) -> str:
-        cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Name must not be blank.")
-        return cleaned
+        return strip_required(value, "Name")
 
     @field_validator("email", mode="before")
     @classmethod
