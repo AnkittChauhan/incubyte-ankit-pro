@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { DotGridBackground } from "./components/DotGridBackground";
 import { Navbar } from "./components/Navbar";
 import { AdminRoute, ProtectedRoute } from "./components/RouteGuards";
 import { AuthProvider } from "./context/AuthContext";
@@ -10,7 +11,8 @@ import { RegisterPage } from "./pages/RegisterPage";
 
 export function AppRoutes() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="relative min-h-screen text-black">
+      <DotGridBackground />
       <Navbar />
       <Routes>
         <Route path="/login" element={<LoginPage />} />

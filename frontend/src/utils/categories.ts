@@ -11,54 +11,61 @@ import {
 export interface CategoryTheme {
   label: string;
   accentBar: string;
-  dot: string;
   badge: string;
+  iconCircle: string;
+  accentText: string;
   Icon: LucideIcon;
 }
 
 const THEMES: Record<string, CategoryTheme> = {
   concert: {
     label: "Concert",
-    accentBar: "bg-indigo-600",
-    dot: "bg-indigo-500",
-    badge: "bg-indigo-50/80 text-indigo-700 ring-1 ring-indigo-200/60",
+    accentBar: "bg-orange-500",
+    badge: "bg-orange-50 text-orange-700 ring-1 ring-orange-200/80",
+    iconCircle: "bg-orange-100 text-orange-600",
+    accentText: "text-orange-600",
     Icon: Music,
   },
   conference: {
     label: "Conference",
-    accentBar: "bg-sky-600",
-    dot: "bg-sky-500",
-    badge: "bg-sky-50/80 text-sky-700 ring-1 ring-sky-200/60",
+    accentBar: "bg-slate-800",
+    badge: "bg-slate-100 text-slate-700 ring-1 ring-slate-200/90",
+    iconCircle: "bg-orange-100 text-orange-600",
+    accentText: "text-orange-600",
     Icon: Mic2,
   },
   sports: {
     label: "Sports",
     accentBar: "bg-emerald-600",
-    dot: "bg-emerald-500",
-    badge: "bg-emerald-50/80 text-emerald-700 ring-1 ring-emerald-200/60",
+    badge: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80",
+    iconCircle: "bg-orange-100 text-orange-600",
+    accentText: "text-orange-600",
     Icon: Trophy,
   },
   theatre: {
     label: "Theatre",
     accentBar: "bg-rose-600",
-    dot: "bg-rose-500",
-    badge: "bg-rose-50/80 text-rose-700 ring-1 ring-rose-200/60",
+    badge: "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80",
+    iconCircle: "bg-orange-100 text-orange-600",
+    accentText: "text-orange-600",
     Icon: Clapperboard,
   },
   workshop: {
     label: "Workshop",
     accentBar: "bg-amber-600",
-    dot: "bg-amber-500",
-    badge: "bg-amber-50/80 text-amber-800 ring-1 ring-amber-200/70",
+    badge: "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80",
+    iconCircle: "bg-orange-100 text-orange-600",
+    accentText: "text-orange-600",
     Icon: Wrench,
   },
 };
 
 const DEFAULT_THEME: CategoryTheme = {
   label: "Event",
-  accentBar: "bg-slate-700",
-  dot: "bg-slate-500",
+  accentBar: "bg-orange-500",
   badge: "bg-slate-100 text-slate-700 ring-1 ring-slate-200/80",
+  iconCircle: "bg-orange-100 text-orange-600",
+  accentText: "text-orange-600",
   Icon: Sparkles,
 };
 
