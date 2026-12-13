@@ -147,4 +147,24 @@ describe("Events dashboard and booking flow", () => {
     });
     expect(screen.getByText(/3 seats available/i)).toBeInTheDocument();
   });
+
+  it("triggers category search when clicking a quick category chip", async () => {
+    const concert = makeEvent({ id: 20, name: "Symphony", category: "concert" });
+    vi.mocked(eventsApi.fetchUpcomingEvents).mockResolvedValueOnce([concert]);
+    vi.mocked(eventsApi.searchEvents).mockResolvedValueOnce([concert]);
+
+    const user = userEvent.setup();
+    renderAuthenticatedDashboard();
+
+    await waitFor(() => {
+      expect(screen.getByText("Symphony")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: /^concert$/i }));
+    await waitFor(() => {
+      expect(eventsApi.searchEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ category: "concert" }),
+      );
+    });
+  });
 });
