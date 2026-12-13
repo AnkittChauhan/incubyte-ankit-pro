@@ -35,13 +35,13 @@ export function LoginPage() {
       <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-2 lg:items-stretch">
         <AuthShowcase />
 
-        <div className="animate-fade-up flex flex-col justify-center rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-10">
+        <div className="animate-fade-up flex flex-col justify-center rounded-2xl border-2 border-orange-200 bg-white p-6 shadow-xl transition-colors duration-300 hover:border-orange-300 sm:p-10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            <p className="text-xs font-bold uppercase tracking-wider text-orange-500">
               Welcome back
             </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-black">Sign in</h1>
+            <p className="mt-1 text-sm text-black/60">
               Access upcoming events, ticket bookings, and seat updates.
             </p>
           </div>
@@ -54,7 +54,7 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="login-email" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="login-email" className="block text-sm font-medium text-black/80">
                 Email address
               </label>
               <input
@@ -65,12 +65,12 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-400/20"
               />
             </div>
 
             <div>
-              <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="login-password" className="block text-sm font-medium text-black/80">
                 Password
               </label>
               <input
@@ -81,14 +81,14 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15"
+                className="mt-1.5 w-full rounded-lg border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-400/20"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-orange-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -104,9 +104,9 @@ export function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm text-black/60">
             Don&apos;t have an account?{" "}
-            <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+            <Link to="/register" className="font-semibold text-orange-500 hover:text-orange-600">
               Create one
             </Link>
           </p>
