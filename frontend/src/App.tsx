@@ -2,17 +2,11 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { AdminRoute, ProtectedRoute } from "./components/RouteGuards";
 import { AuthProvider } from "./context/AuthContext";
+import { AdminEventsPage } from "./pages/AdminEventsPage";
 import { EventsDashboardPage } from "./pages/EventsDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MyBookingsPage } from "./pages/MyBookingsPage";
 import { RegisterPage } from "./pages/RegisterPage";
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-    </main>
-  );
-}
 
 export function AppRoutes() {
   return (
@@ -24,11 +18,11 @@ export function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<EventsDashboardPage />} />
-          <Route path="/bookings" element={<Placeholder title="My Bookings" />} />
+          <Route path="/bookings" element={<MyBookingsPage />} />
         </Route>
 
         <Route element={<AdminRoute />}>
-          <Route path="/admin" element={<Placeholder title="Manage Events" />} />
+          <Route path="/admin" element={<AdminEventsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
