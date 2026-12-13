@@ -11,6 +11,14 @@ def _strip_required(value: str, field_label: str) -> str:
     return cleaned
 
 
+def _resolve_date_bound(value: datetime | date | None, default_time: time) -> datetime | None:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+    return datetime.combine(value, default_time, tzinfo=UTC)
+
+
 class EventBase(BaseModel):
     event_code: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=200)
@@ -55,27 +63,11 @@ class EventSearchQuery(BaseModel):
 
     @property
     def start_datetime(self) -> datetime | None:
-        if self.start_date is None:
-            return None
-        if isinstance(self.start_date, datetime):
-            return (
-                self.start_date
-                if self.start_date.tzinfo is not None
-                else self.start_date.replace(tzinfo=UTC)
-            )
-        return datetime.combine(self.start_date, time.min, tzinfo=UTC)
+        return _resolve_date_bound(self.start_date, time.min)
 
     @property
     def end_datetime(self) -> datetime | None:
-        if self.end_date is None:
-            return None
-        if isinstance(self.end_date, datetime):
-            return (
-                self.end_date
-                if self.end_date.tzinfo is not None
-                else self.end_date.replace(tzinfo=UTC)
-            )
-        return datetime.combine(self.end_date, time.max, tzinfo=UTC)
+        return _resolve_date_bound(self.end_date, time.max)
 
     @model_validator(mode="after")
     def validate_ranges(self) -> "EventSearchQuery":

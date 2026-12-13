@@ -183,6 +183,26 @@ def test_search_events_filters_by_all_supported_criteria(
     )
     assert bad_price_range.status_code == 422
 
+    bad_date_range = client.get(
+        f"/api/events/search?start_date={end}&end_date={start}", headers=user_headers
+    )
+    assert bad_date_range.status_code == 422
+
+    _create_event_row(
+        db_session,
+        event_code="C-OLD",
+        name="Old Rock Night",
+        category="concert",
+        days_from_now=-3,
+        ticket_price="60.00",
+    )
+    combined = client.get(
+        "/api/events/search?name=rock&category=concert&max_price=80&upcoming_only=true",
+        headers=user_headers,
+    )
+    assert combined.status_code == 200
+    assert [e["event_code"] for e in combined.json()] == ["C-ROCK"]
+
 
 def test_update_event_requires_admin_and_checks_code_uniqueness(
     client, db_session, user_headers, admin_headers
