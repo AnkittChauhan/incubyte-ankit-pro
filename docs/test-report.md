@@ -6,7 +6,7 @@
 | :--- | :--- | :--- | :--- |
 | **Backend (FastAPI + PostgreSQL)** | `cd backend && uv run pytest --cov=app --cov-report=term-missing` | **27 passed** (0 failed) | **99%** (603 statements, 7 missed) |
 | **Backend Lint** | `cd backend && uv run ruff check .` | **All checks passed** | — |
-| **Frontend (React + Vitest)** | `cd frontend && npm test -- --reporter=verbose` | **8 passed** across 3 files (0 failed) | — |
+| **Frontend (React + Vitest)** | `cd frontend && npm test -- --reporter=verbose` | **9 passed** across 3 files (0 failed) | — |
 | **Frontend Typecheck & Build** | `cd frontend && npm run build` | **Passed** | — |
 
 ---
@@ -60,9 +60,10 @@ TOTAL                                      603      7    99%
   ✓ registers a new user and logs them in automatically
   ✓ blocks unauthenticated visitors from protected routes
 
-✓ src/tests/events.test.tsx (2 tests)
+✓ src/tests/events.test.tsx (3 tests)
   ✓ renders upcoming events and disables Book button for sold out or started events
   ✓ submits search filters and books tickets with live seat updates
+  ✓ triggers category search when clicking a quick category chip
 
 ✓ src/tests/bookings_and_admin.test.tsx (3 tests)
   ✓ shows Cancel button only for upcoming confirmed bookings and updates status on cancel
@@ -70,5 +71,5 @@ TOTAL                                      603      7    99%
   ✓ allows admins to create events, add seats, and delete events
 
 Test Files  3 passed (3)
-Tests       8 passed (8)
+Tests       9 passed (9)
 ```

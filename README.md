@@ -120,7 +120,7 @@ npm run lint
 npm run build
 ```
 
-See [docs/test-report.md](docs/test-report.md) for the full captured test report (**27 backend tests passing at 99% coverage**, **8 frontend tests passing**).
+See [docs/test-report.md](docs/test-report.md) for the full captured test report (**27 backend tests passing at 99% coverage**, **9 frontend tests passing**).
 
 ---
 
