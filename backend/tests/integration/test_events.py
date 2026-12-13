@@ -249,9 +249,11 @@ def test_delete_event_requires_admin_and_blocks_if_bookings_exist(
     )
     assert client.delete("/api/events/99999", headers=admin_headers).status_code == 404
 
-    ok = client.delete(f"/api/events/{deletable.id}", headers=admin_headers)
+    deletable_id = deletable.id
+    ok = client.delete(f"/api/events/{deletable_id}", headers=admin_headers)
     assert ok.status_code == 204
-    assert db_session.get(Event, deletable.id) is None
+    db_session.expire_all()
+    assert db_session.get(Event, deletable_id) is None
 
     blocked = client.delete(f"/api/events/{booked_event.id}", headers=admin_headers)
     assert blocked.status_code == 409
